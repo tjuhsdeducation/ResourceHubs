@@ -177,7 +177,7 @@ const TUTOR_CODE = "tutor2026";
       ["basics", "Tutor Basics", "Your role, do’s and don’ts, boundaries, and a self-check: is your tutorial collaborative?", "#1aa36f"],
       ["review", "Training Review", "12 quick questions to check that you remember the key parts of your training.", "#d0453a"],
       ["print", "Printables", "Clean PDFs to download or print: TRF, three-column notes, question stem cards, and more.", "#5b5fe0"],
-      ["math", "Subject Tutor Guides", "Notes, worked examples, visuals, and questions to ask for every unit: Algebra 1, Geometry, Algebra 2, Chemistry, AP Calculus AB, AP Physics 1, AP Chemistry, and APUSH.", "#c2297a"]];
+      ["math", "Subject Tutor Guides", "Notes, worked examples, visuals, and questions to ask for every unit: Algebra 1, Geometry, Algebra 2, Precalculus, Chemistry, Biology, World History, AP Calculus AB, AP Calculus BC, AP Physics 1, AP Chemistry, and APUSH.", "#c2297a"]];
     frame("home", `<section class="tt-card"><h2>What do you need right now?</h2><div class="tt-grid">${T.map(t => `<a class="tt-tile" style="--tc:${t[3]}" href="${t[0] === "math" ? "tutor-math.html" : "#" + t[0]}"><b>${t[1]}</b><span>${t[2]}</span></a>`).join("")}</div></section>
       <section class="tt-card"><h2>The tutorial in one sentence</h2><p style="font-size:1.08rem;line-height:1.6;margin:0">A student presents a real point of confusion, the <b>group</b> asks questions to guide the presenter’s thinking, and the tutor <b>facilitates</b>: you take notes, track participation, and push everyone to higher-level thinking. <b>You are not the answer key.</b></p></section>`);
   }

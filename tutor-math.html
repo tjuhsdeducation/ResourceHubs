@@ -10,8 +10,11 @@
 <!--
   TUTOR GUIDE (tutors only): completed notes, worked examples, common
   mistakes, and questions to ask for every unit of Algebra 1, Geometry,
-  Algebra 2, and Chemistry.
-  Content lives in tutor-alg1.js, tutor-geo.js, tutor-alg2.js, tutor-chem.js.
+  Algebra 2, Precalculus, Chemistry, Biology, World History, and the AP
+  courses (Calculus AB & BC, Physics 1, Chemistry, U.S. History).
+  Content lives in tutor-alg1.js, tutor-geo.js, tutor-alg2.js, tutor-precalc.js,
+  tutor-chem.js, tutor-bio.js, tutor-worldhist.js, tutor-apcalc.js,
+  tutor-apcalcbc.js, tutor-apphys.js, tutor-apchem.js, tutor-apush.js.
   ✏️ To change the tutor code, edit TUTOR_CODE at the top of the script below
      (or add  tutorPasscode: "..."  to hub-config.js).
   Link to one unit directly:  tutor-math.html?unit=a1-03  (or ?unit=c-06)
@@ -90,6 +93,10 @@
 <script src="tutor-apphys.js?v=1"></script>
 <script src="tutor-apchem.js?v=1"></script>
 <script src="tutor-apush.js?v=1"></script>
+<script src="tutor-precalc.js?v=1"></script>
+<script src="tutor-bio.js?v=1"></script>
+<script src="tutor-worldhist.js?v=1"></script>
+<script src="tutor-apcalcbc.js?v=1"></script>
 <script>
 /* =====================================================================
    ✏️ TUTOR CODE: change "tutor2026" to anything you like.
@@ -104,11 +111,11 @@ const TUTOR_CODE = "tutor2026";
   const CFG = window.HUB_CONFIG || {};
   const CODES = [TUTOR_CODE, CFG.tutorPasscode, CFG.teacherPasscode || "avid2026"].filter(Boolean).map(s => String(s).trim().toLowerCase());
   const ALL = (window.TUTOR_UNITS || []).slice().sort((a, b) => (a.course === b.course ? a.unit - b.unit : a.course < b.course ? -1 : 1));
-  const GROUPS = [["Core", ["Algebra 1", "Geometry", "Algebra 2", "Chemistry"]], ["AP", ["AP Calculus AB", "AP Physics 1", "AP Chemistry", "AP U.S. History"]]];
+  const GROUPS = [["Core", ["Algebra 1", "Geometry", "Algebra 2", "Precalculus", "Chemistry", "Biology", "World History"]], ["AP", ["AP Calculus AB", "AP Calculus BC", "AP Physics 1", "AP Chemistry", "AP U.S. History"]]];
   const COURSES = GROUPS.flatMap(g => g[1]);
-  const COLOR = { "Algebra 1": "#2b7de9", "Geometry": "#0e9aa7", "Algebra 2": "#8a54e0", "Chemistry": "#d9480f", "AP Calculus AB": "#1565c0", "AP Physics 1": "#00838f", "AP Chemistry": "#c2410c", "AP U.S. History": "#9a3b5c" };
-  const ICON = { "Algebra 1": "📈", "Geometry": "📐", "Algebra 2": "🧮", "Chemistry": "🧪", "AP Calculus AB": "∫", "AP Physics 1": "⚙️", "AP Chemistry": "⚗️", "AP U.S. History": "🏛️" };
-  const KIND = c => c === "AP U.S. History" ? "history" : /Chemistry/.test(c) ? "chem" : c === "AP Physics 1" ? "phys" : "math";
+  const COLOR = { "Algebra 1": "#2b7de9", "Geometry": "#0e9aa7", "Algebra 2": "#8a54e0", "Chemistry": "#d9480f", "AP Calculus AB": "#1565c0", "AP Physics 1": "#00838f", "AP Chemistry": "#c2410c", "AP U.S. History": "#9a3b5c", "Precalculus": "#5b5bd6", "Biology": "#2e8b3e", "World History": "#b5651d", "AP Calculus BC": "#283593" };
+  const ICON = { "Algebra 1": "📈", "Geometry": "📐", "Algebra 2": "🧮", "Chemistry": "🧪", "AP Calculus AB": "∫", "AP Physics 1": "⚙️", "AP Chemistry": "⚗️", "AP U.S. History": "🏛️", "Precalculus": "📉", "Biology": "🧬", "World History": "🌍", "AP Calculus BC": "∑" };
+  const KIND = c => c === "AP U.S. History" ? "history" : c === "World History" ? "world" : c === "Biology" ? "bio" : /Chemistry/.test(c) ? "chem" : c === "AP Physics 1" ? "phys" : "math";
   const root = document.getElementById("tg-root"), crumb = document.getElementById("tg-crumb"), lockBtn = document.getElementById("tg-lock");
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return d.textContent; };
@@ -173,6 +180,27 @@ const TUTOR_CODE = "tutor2026";
       <li><b>End with a check.</b> Have the student answer one Quick Check (or write one SAQ) before they leave.</li>
     </ul></details></section>`;
 
+  const HOWBIO = `<section class="tg-card tg-how"><details><summary style="cursor:pointer"><h2 style="display:inline-flex">🤝 How to tutor biology (even if biology isn’t your thing)</h2></summary>
+    <ul>
+      <li><b>Vocabulary first.</b> Biology has a lot of new words. Ask the student to explain the key term in their own words before answering the question.</li>
+      <li><b>Draw it.</b> Cells, osmosis, Punnett squares, and food webs all make more sense as a quick sketch. Ask, “Can you draw what’s happening?”</li>
+      <li><b>Find the exact step.</b> Ask, “Show me the last part you’re sure about.” The confusion is usually one term or one step (like which way water moves).</li>
+      <li><b>Structure → function.</b> Most biology answers connect a part to its job. Ask, “What does this part DO, and how does its shape help?”</li>
+      <li><b>Evidence, not just answers.</b> Lab and data questions want a claim backed by numbers. Use the CER steps in Unit 1.</li>
+      <li><b>Ask, don’t tell.</b> Use the “Questions to Ask” list. If the student is stuck after 2–3 questions, show ONE step of a worked example, then let them try.</li>
+      <li><b>End with a check.</b> Have the student try one Quick Check on their own before they leave.</li>
+    </ul></details></section>`;
+  const HOWWORLD = `<section class="tg-card tg-how"><details><summary style="cursor:pointer"><h2 style="display:inline-flex">🤝 How to tutor World History (even if history isn’t your thing)</h2></summary>
+    <ul>
+      <li><b>Start with the prompt.</b> Ask, “What is this question really asking: cause, effect, comparison, or ‘to what extent’?” Underline the task and the dates.</li>
+      <li><b>Focus on skills, not trivia.</b> You don’t need to know every fact. Use the Writing Skills unit (Unit 11) to check claim, evidence, analysis, and sourcing.</li>
+      <li><b>Push for specifics.</b> “Things were bad” → “For whom? Which law, battle, or leader? When?” Specific evidence earns points.</li>
+      <li><b>Always ask “so what?”</b> After every piece of evidence, the student should explain how it proves their claim (“This shows… because…”).</li>
+      <li><b>Use the timeline.</b> Each unit has one. Ask the student to place the event and say what came before and after it.</li>
+      <li><b>Ask, don’t tell.</b> Use the “Questions to Ask” list. Let the student talk through their reasoning out loud before writing.</li>
+      <li><b>End with a check.</b> Have the student answer one Quick Check (or write one paragraph) before they leave.</li>
+    </ul></details></section>`;
+
   function start() {
     lockBtn.hidden = false;
     const want = params.get("unit"); const w = want && ALL.find(u => u.id === want);
@@ -183,9 +211,9 @@ const TUTOR_CODE = "tutor2026";
   function shell() {
     root.innerHTML = `<section class="banner" style="--lc:${COLOR[course]}"><span class="kick">💡 For AVID tutors · Core &amp; AP courses</span><h1>Tutor Guide</h1>
       <p>Completed notes, step-by-step worked examples, common mistakes, and questions to ask for every unit. Use it next to the student’s work during tutorials.</p></section>
-      ${{ chem: HOWCHEM, phys: HOWPHYS, history: HOWHIST }[KIND(course)] || HOW}
+      ${{ chem: HOWCHEM, phys: HOWPHYS, history: HOWHIST, bio: HOWBIO, world: HOWWORLD }[KIND(course)] || HOW}
       <div class="tg-bar">${GROUPS.map(g => `<div class="tg-grp"><span class="tg-gl">${g[0]}</span>${g[1].map(c => `<button class="tg-tab" data-c="${c}" style="--lc:${COLOR[c]}" aria-pressed="${c === course}">${ICON[c]} ${c}</button>`).join("")}</div>`).join("")}
-        <input class="tg-search" id="tg-q" type="search" placeholder="Search: slope, mole, torque, DBQ…" value="${esc(query)}" aria-label="Search the guide">
+        <input class="tg-search" id="tg-q" type="search" placeholder="Search: slope, mole, osmosis, unit circle, DBQ…" value="${esc(query)}" aria-label="Search the guide">
         <button class="btn ghost" id="tg-cheat">📄 Cheat sheet</button></div>
       <div class="tg-layout"><nav class="tg-side" id="tg-side" aria-label="Units"></nav><div id="tg-main"></div></div>`;
     root.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { course = b.dataset.c; cur = null; query = ""; shell(); });
@@ -261,7 +289,7 @@ const TUTOR_CODE = "tutor2026";
     document.querySelector(".tg-layout").classList.remove("has-unit");
     cur = null; side(); crumb.innerHTML = `<span>›</span><b>${course} cheat sheet</b>`;
     const us = units();
-    document.getElementById("tg-main").innerHTML = `<section class="tg-card tg-cheat"><div class="btnrow no-print" style="justify-content:space-between"><h2>📄 ${course}: ${KIND(course) === "math" ? "Formula" : KIND(course) === "history" ? "Key terms" : "Key ideas"} &amp; vocabulary cheat sheet</h2><button class="btn ghost" data-print>🖨️ Print</button></div>
+    document.getElementById("tg-main").innerHTML = `<section class="tg-card tg-cheat"><div class="btnrow no-print" style="justify-content:space-between"><h2>📄 ${course}: ${KIND(course) === "math" ? "Formula" : KIND(course) === "history" || KIND(course) === "world" ? "Key terms" : "Key ideas"} &amp; vocabulary cheat sheet</h2><button class="btn ghost" data-print>🖨️ Print</button></div>
       ${us.length ? us.map(u => `<h3>Unit ${u.unit}: ${esc(u.title)}</h3><table><tbody>${u.vocab.map(v => `<tr><th>${v[0]}</th><td>${v[1]}</td></tr>`).join("")}${(u.steps || []).map(s => `<tr><th>${s.name}</th><td>${s.list.join(" → ")}</td></tr>`).join("")}</tbody></table>`).join("") : `<p class="tg-none">Coming soon.</p>`}</section>`;
     document.querySelector(".tg-cheat [data-print]").onclick = () => window.print();
   }
