@@ -714,7 +714,7 @@ const SECTIONS = [
      {k:'link', url:'https://www.cos.edu/en-us/admissions/financial-aid/sequoias-promise-program', title:'Sequoias Promise (College of the Sequoias)', desc:'Enrollment fees covered for eligible full-time students in their first two years'}
    ]},
    {name:'Scholarships', items:[
-     {k:'page', feature:true, label:'Workshop · Graded', subj:'AVID', url:'scholarships.html', title:'Scholarship Finder & Essay Coach', desc:'Local Tulare County, California, and national scholarships you can save to your tracker, plus a step-by-step essay coach', meta:'2 class periods'},
+     {k:'page', feature:true, label:'Workshop · Graded', subj:'AVID', url:'scholarships.html', title:'Scholarship Finder & Essay Coach', desc:'Local Tulare County, California, and national scholarships with live deadline countdowns and a Dreamer-friendly filter. Save them to your tracker (deadlines included), then use the step-by-step essay coach', meta:'2 class periods'},
      {k:'lesson', id:'scholtrack', feature:true, title:'Scholarship Tracker', desc:'Track scholarships, amounts, deadlines, and status in one place', meta:'Ongoing'},
      {k:'link', url:'https://bigfuture.collegeboard.org', title:'BigFuture', desc:'College search, majors, and scholarships'}
    ]},
@@ -2737,7 +2737,7 @@ function scholarshipTracker(el){
      <table class="dtab sch"><tr><th>Scholarship</th><th>Amount</th><th>Deadline</th><th>Requirements</th><th>Status</th><th></th></tr>
      ${sorted.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.amt?'$'+(+r.amt).toLocaleString():''}</td><td>${esc(r.due||'')}</td><td>${esc(r.req||'')}</td><td><select data-s="${r.i}">${['Researching','Working on it','Submitted','Won','Not selected'].map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select></td><td><button class="x" data-del="${r.i}">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No scholarships yet. Add your first one above!</td></tr>'}</table>
      ${total?`<p class="agsum okc">🎉 Scholarships won: $${total.toLocaleString()}</p>`:''}
-     <h3>🔍 Where to look</h3><ul class="aid"><li>Your school’s counseling or college & career center (local scholarships often have fewer applicants!)</li><li>Cash for College scholarship finder (CSAC)</li><li>BigFuture scholarship search (College Board)</li><li>Local businesses, churches, clubs, and service organizations in Tulare County</li><li>Each college’s financial aid office</li></ul>
+     <h3>🔍 Where to look</h3><ul class="aid"><li>Your school’s counseling or college & career center (local scholarships often have fewer applicants!)</li><li>Cash for College scholarship finder (CSAC)</li><li>BigFuture scholarship search (College Board)</li><li>Local businesses, churches, clubs, and service organizations in Tulare County</li><li>Each college’s financial aid office</li><li><b>CalKIDS.org</b>: many students already have up to $1,500 waiting for college</li><li>This hub’s <a href="scholarships.html">Scholarship Finder</a> (deadlines checked every fall)</li></ul>
      <p class="muted"><small>⚠️ Never pay to apply for a scholarship. Real scholarships are free to apply for.</small></p></div>`;
     el.querySelector('#s-add').onclick=()=>{const n=el.querySelector('#s-n').value.trim();if(!n)return;rows.push({n,amt:el.querySelector('#s-a').value,due:el.querySelector('#s-d').value,req:el.querySelector('#s-r').value,status:'Researching'});save();draw()};
     el.querySelectorAll('[data-s]').forEach(s=>s.onchange=()=>{rows[s.dataset.s].status=s.value;save();draw()});

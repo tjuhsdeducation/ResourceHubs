@@ -244,23 +244,46 @@ window.CC_EXT = function (BT, H) {
     text: (b, st) => `${b.tag}: mine ${b.rubric.map((r, i) => (st.s || {})[i] ?? "-").join("-")} vs teacher ${b.rubric.map(r => r.t).join("-")}`
   };
 
-  /* ---------- scholarship directory ---------- */
+  /* ---------- scholarship directory ----------
+     Optional fields per scholarship (all backward compatible):
+       due: "2027-01-21"   real deadline (ISO date) → status badge + fills the tracker deadline
+       closed: true        this year’s cycle is over even without an exact date
+       tags: ["Dreamer-friendly", "No GPA minimum", ...]   shown as small chips
+     Saved picks are keyed by scholarship name, so reordering the list is safe. */
   BT.scholarships = {
+    status(x) {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      if (x.due) { const d = new Date(x.due + "T00:00:00"), days = Math.round((d - today) / 864e5), nice = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        if (days < 0) return { k: "closed", txt: `Closed (was due ${nice}). Juniors: plan ahead!`, days };
+        if (days <= 21) return { k: "soon", txt: days === 0 ? "Due TODAY" : `Due in ${days} day${days === 1 ? "" : "s"} (${nice})`, days };
+        return { k: "open", txt: `Due ${nice}`, days }; }
+      if (x.closed) return { k: "closed", txt: "Closed for this year. Juniors: plan ahead!", days: 1e6 };
+      return { k: "check", txt: "", days: 1e5 };
+    },
     html(b, st) {
-      const f = st.f || "All", add = st.add || {}, list = b.list.filter(x => f === "All" || x.scope === f);
-      return `<div class="schol"><h4>🏆 ${b.title}</h4><p class="mu">${b.how}</p><div class="ftabs">${["All", "Local", "California", "National"].map(x => `<button class="${f === x ? "on" : ""}" data-f="${x}">${x}</button>`).join("")}</div>
-        <div class="scards">${list.map(x => { const i = b.list.indexOf(x); return `<div class="scard"><div class="sch"><span class="scope s-${x.scope}">${x.scope}</span><span class="when">🗓️ ${x.when}</span></div><h4>${x.name}</h4><p class="amt">${x.amt}</p><p><b>Who:</b> ${x.who}</p><p><b>How:</b> ${x.how}</p>
-          <div class="btnrow">${x.url ? `<a class="btn ghost" href="${x.url}" target="_blank" rel="noopener">Learn more ↗</a>` : ""}<button class="btn${add[i] ? " added" : ""}" data-a="${i}">${add[i] ? "✓ In my tracker" : "＋ Add to my tracker"}</button></div></div>`; }).join("")}</div>
+      const f = st.f || "All", add = st.add || {}, S = BT.scholarships.status;
+      const tabs = ["All", "Deadlines coming up", "Local", "California", "National", "Dreamer-friendly"];
+      let list = b.list.filter(x => f === "All" || x.scope === f || (f === "Dreamer-friendly" && (x.tags || []).some(g => /^Dreamer-friendly/.test(g))) || (f === "Deadlines coming up" && x.due && S(x).k !== "closed"));
+      if (f === "Deadlines coming up") list = list.slice().sort((a, c) => S(a).days - S(c).days);
+      else list = list.filter(x => S(x).k !== "closed").concat(list.filter(x => S(x).k === "closed"));
+      const badge = { closed: "background:#eee;color:#666", soon: "background:#fde2e1;color:#b0302a", open: "background:#dff5ea;color:#11703f" };
+      return `<div class="schol"><h4>🏆 ${b.title}</h4><p class="mu">${b.how}</p><div class="ftabs">${tabs.map(x => `<button class="${f === x ? "on" : ""}" data-f="${x}">${x === "Deadlines coming up" ? "⏰ " : x === "Dreamer-friendly" ? "🦋 " : ""}${x}</button>`).join("")}</div>
+        ${list.length ? "" : `<p class="mu">Nothing here right now. Try another tab.</p>`}
+        <div class="scards">${list.map(x => { const i = b.list.indexOf(x), s = S(x), on = add[x.name] || add[i]; return `<div class="scard"${s.k === "closed" ? ' style="opacity:.7"' : ""}><div class="sch"><span class="scope s-${x.scope}">${x.scope}</span><span class="when">🗓️ ${x.when}</span></div>
+          ${s.txt ? `<p style="margin:6px 0 0"><span style="${badge[s.k]};border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:800">${s.k === "soon" ? "⏰ " : s.k === "closed" ? "⛔ " : "✅ "}${s.txt}</span></p>` : ""}
+          <h4>${x.name}</h4><p class="amt">${x.amt}</p><p><b>Who:</b> ${x.who}</p><p><b>How:</b> ${x.how}</p>
+          ${(x.tags || []).length ? `<p>${x.tags.map(g => `<span style="display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 4px 4px 0;font-size:.75rem;font-weight:700">${g}</span>`).join("")}</p>` : ""}
+          <div class="btnrow">${x.url ? `<a class="btn ghost" href="${x.url}" target="_blank" rel="noopener">Learn more ↗</a>` : ""}<button class="btn${on ? " added" : ""}" data-a="${i}">${on ? "✓ In my tracker" : "＋ Add to my tracker"}</button></div></div>`; }).join("")}</div>
         <p class="src">${b.source}</p></div>`;
     },
     wire(root, b, st, save, redraw) {
       $$(".ftabs button", root).forEach(x => x.onclick = () => { st.f = x.dataset.f; save(); redraw(); });
-      $$("[data-a]", root).forEach(x => x.onclick = () => { const i = x.dataset.a; st.add = st.add || {}; if (st.add[i]) return; st.add[i] = 1; const s = b.list[i];
-        try { const rows = JSON.parse(localStorage.getItem("schol-tracker") || "[]"); rows.push({ n: s.name, amt: s.num || "", due: "", req: s.how.replace(/<[^>]+>/g, "").slice(0, 120), status: "Researching" }); localStorage.setItem("schol-tracker", JSON.stringify(rows)); } catch (e) {}
+      $$("[data-a]", root).forEach(x => x.onclick = () => { const s = b.list[x.dataset.a]; st.add = st.add || {}; if (st.add[s.name]) return; st.add[s.name] = 1;
+        try { const rows = JSON.parse(localStorage.getItem("schol-tracker") || "[]"); rows.push({ n: s.name, amt: s.num || "", due: s.due || "", req: s.how.replace(/<[^>]+>/g, "").slice(0, 120), status: "Researching" }); localStorage.setItem("schol-tracker", JSON.stringify(rows)); } catch (e) {}
         save(); redraw(); });
     },
     score: (b, st) => ({ max: 1, pts: Object.keys(st.add || {}).length >= 3 ? 1 : 0, label: "scholarships saved" }),
-    text: (b, st) => "Saved: " + Object.keys(st.add || {}).map(i => b.list[i].name).join(", ")
+    text: (b, st) => "Saved: " + Object.keys(st.add || {}).map(k => (/^\d+$/.test(k) && b.list[k] ? b.list[k].name : k)).join(", ")
   };
 
   /* ---------- checklist (+ optional links to real work) ---------- */
